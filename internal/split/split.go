@@ -1,7 +1,13 @@
 // Package split cuts a cue sheet into pages.
 //
 // A page is a run of cues taken out of the sheet, and every page but the last one
-// is closed with a carry-on marker so that a reader knows the sheet goes on.
+// is closed with a carry-on marker so that a reader knows the sheet goes on. The
+// marker is put on afterwards, which is what makes the way a page is cut matter: a
+// page cut so that it can still grow into what follows it would write its marker
+// over the first cue of the next page, because the pages all sit on the sheet's own
+// run of cues. Each page is therefore cut with its room held down to exactly the
+// cues it holds, so that adding the marker has to take room of its own and the next
+// page is left alone.
 package split
 
 import (
@@ -84,7 +90,9 @@ func (p Page) Line() string {
 
 // Pages cuts a sheet into pages of at most size cues each.
 //
-// Every page but the last is closed with a carry-on marker.
+// Every page but the last is closed with a carry-on marker. Each page is cut with
+// its room held down to the cues it holds, so that putting the marker on takes room
+// of its own rather than writing over the first cue of the page that follows.
 func Pages(sheet model.Sheet, size int) ([]Page, error) {
 	if size < 1 {
 		return nil, errs.New(errs.CodeUsage, "每页条数 %d 不是正数", size)
@@ -99,7 +107,7 @@ func Pages(sheet model.Sheet, size int) ([]Page, error) {
 		if end > len(cues) {
 			end = len(cues)
 		}
-		pages = append(pages, Page{No: len(pages) + 1, Cues: cues[at:end:len(cues)]})
+		pages = append(pages, Page{No: len(pages) + 1, Cues: cues[at:end:end]})
 	}
 	for i := 0; i < len(pages)-1; i++ {
 		pages[i].Cues = append(pages[i].Cues, mark(pages[i], pages[i+1]))
