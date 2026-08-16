@@ -1,0 +1,6 @@
+/zimu
+/zimu.exe
+/out/
+*.tmp
+*.test
+*.exe
