@@ -99,7 +99,13 @@ func Pages(sheet model.Sheet, size int) ([]Page, error) {
 		if end > len(cues) {
 			end = len(cues)
 		}
-		pages = append(pages, Page{No: len(pages) + 1, Cues: cues[at:end:len(cues)]})
+		// cues[at:end:end] caps the slice at the page's own cues. Every page but
+		// the last is closed by appending a carry-on marker to its cues; if the
+		// slice kept the headroom of the underlying array, that append would land
+		// on the first cue of the page that follows and overwrite it (and, since
+		// the array is the sheet's own, rewrite the sheet). Capping the capacity
+		// here sends the append to a fresh array instead.
+		pages = append(pages, Page{No: len(pages) + 1, Cues: cues[at:end:end]})
 	}
 	for i := 0; i < len(pages)-1; i++ {
 		pages[i].Cues = append(pages[i].Cues, mark(pages[i], pages[i+1]))
